@@ -5,11 +5,22 @@ on:
     branches: [ main, dev, uat ]
   pull_request:
     branches: [ main, dev, uat ]
+  workflow_dispatch:
+    inputs:
+      app_env:
+        description: "Environment to test"
+        type: choice
+        required: true
+        default: dev
+        options:
+          - dev
+          - uat
+          - production
 
 jobs:
   test:
     runs-on: ubuntu-latest
-    environment: ${{ (github.base_ref || github.ref_name) == 'main' && 'production' || github.base_ref || github.ref_name }}
+    environment: ${{ inputs.app_env || (github.base_ref || github.ref_name) == 'main' && 'production' || github.base_ref || github.ref_name }}
     steps:
       - name: Get the code
         uses: actions/checkout@v6
@@ -24,7 +35,7 @@ jobs:
 
       - name: Run tests
         env:
-          APP_ENV: ${{ (github.base_ref || github.ref_name) == 'main' && 'production' || github.base_ref || github.ref_name }}
+          APP_ENV: ${{ inputs.app_env || (github.base_ref || github.ref_name) == 'main' && 'production' || github.base_ref || github.ref_name }}
           BASE_URL: ${{ vars.BASE_URL }}
           TEST_USER: ${{ vars.TEST_USER }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
