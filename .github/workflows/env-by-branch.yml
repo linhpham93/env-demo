@@ -1,0 +1,33 @@
+name: Env by branch
+
+on:
+  push:
+    branches: [ main, dev, uat ]
+  pull_request:
+    branches: [ main, dev, uat ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    environment: ${{ (github.base_ref || github.ref_name) == 'main' && 'production' || github.base_ref || github.ref_name }}
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Install libraries
+        run: pip install pytest==9.1.1 python-dotenv
+
+      - name: Run tests
+        env:
+          APP_ENV: ${{ (github.base_ref || github.ref_name) == 'main' && 'production' || github.base_ref || github.ref_name }}
+          BASE_URL: ${{ vars.BASE_URL }}
+          TEST_USER: ${{ vars.TEST_USER }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+        run: |
+          echo "Event is $GITHUB_EVENT_NAME"
+          pytest
