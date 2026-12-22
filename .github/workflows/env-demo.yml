@@ -1,0 +1,40 @@
+name: Env switch demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_env:
+        description: "Environment to test"
+        type: choice
+        required: true
+        default: dev
+        options:
+          - dev
+          - uat
+          - production
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.app_env }}
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Install libraries
+        run: pip install pytest==9.1.1 python-dotenv
+
+      - name: Run tests
+        env:
+          APP_ENV: ${{ inputs.app_env }}
+          BASE_URL: ${{ vars.BASE_URL }}
+          TEST_USER: ${{ vars.TEST_USER }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+        run: |
+          echo "TEST_PASSWORD is $TEST_PASSWORD"
+          pytest
